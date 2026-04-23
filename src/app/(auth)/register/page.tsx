@@ -19,22 +19,25 @@ const schema = z.object({
   nbaNumber: z.string().optional(),
   nbaBranch: z.string().optional(),
   practiceLocation: z.string().optional(),
-acceptedTerms: z.literal(true).refine(val => val === true, {
-  message: 'You must accept the terms'
-}),
-  acceptedDisclaimer:  z.literal(true).refine(val => val === true, { message: 'You must accept the disclaimer' }),
+  acceptedTerms: z.literal(true).refine(val => val === true, {
+    message: 'You must accept the terms'
+  }),
+  acceptedDisclaimer: z.literal(true).refine(val => val === true, { 
+    message: 'You must accept the disclaimer' 
+  }),
 });
 
 type FormData = z.infer<typeof schema>;
 
 export default function RegisterPage() {
   const { mutate: register, isPending, isSuccess } = useRegister();
-  const [userType, setUserType] = useState<'LAWYER' | 'STUDENT'>('STUDENT');
 
-  const { register: field, handleSubmit, formState: { errors }, watch } = useForm<FormData>({
+  const { register: field, handleSubmit, formState: { errors }, setValue, watch } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: { userType: 'STUDENT' },
   });
+
+  const userType = watch('userType'); // Watch the form value instead of separate state
 
   if (isSuccess) {
     return (
@@ -45,7 +48,7 @@ export default function RegisterPage() {
           </div>
           <h2 className="text-xl font-bold text-slate-900 mb-2">Check your email</h2>
           <p className="text-sm text-slate-500">
-            We've sent a verification link to your email address. Please verify before logging in.
+            We&apos;ve sent a verification link to your email address. Please verify before logging in.
           </p>
           <Link href="/login" className="mt-6 inline-block text-sm text-blue-600 hover:underline">
             Back to login
@@ -70,7 +73,7 @@ export default function RegisterPage() {
                 <button
                   key={type}
                   type="button"
-                  onClick={() => setUserType(type)}
+                  onClick={() => setValue('userType', type)} // Use setValue instead
                   className={`py-2.5 rounded-lg border text-sm font-medium transition-colors ${
                     userType === type
                       ? 'border-blue-600 bg-blue-50 text-blue-700'
@@ -81,7 +84,6 @@ export default function RegisterPage() {
                 </button>
               ))}
             </div>
-            <input type="hidden" {...field('userType')} value={userType} />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
